@@ -1,0 +1,28 @@
+# 가상환경
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# 환경변수 (비밀키 포함)
+.env
+.env.*
+!.env.example
+
+# 모델 파일 (용량 큰 바이너리)
+models/
+!models/.gitkeep
+
+# 학습 체크포인트
+training/checkpoints/
+!training/checkpoints/.gitkeep
+
+# 로그
+logs/
+!logs/.gitkeep
+
+# 원본 데이터
+data/raw/
+data/processed/
