@@ -20,4 +20,9 @@ dependencies = [
     # 평가 / 시각화
     "pandas>=2.2.0",
     "matplotlib>=3.10.0",
+    # 데이터 수집
+    "beautifulsoup4>=4.12.0",
+    "youtube-transcript-api>=1.0.0",
+    "lyricsgenius>=3.0.1",
+    "requests>=2.32.0",
 ]

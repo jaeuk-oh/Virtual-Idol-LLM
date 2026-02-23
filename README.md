@@ -92,6 +92,29 @@ System Prompt에 언어 지시 추가로도 완화 가능.
 
 ---
 
+### [Phase 3] YouTube 자막 수집 중 IP 차단 발생
+
+**발견일**: 2026-02-23
+**증상**: `youtube-transcript-api` 로 대량 수집 시 25개 이후 IP 차단됨
+
+**원인**: YouTube가 스크립트 반복 요청을 봇으로 인식하여 차단
+
+**현재 상태**: 24개 수집 완료, 229개 미수집 (찬의방 253화 중)
+
+**해결 방법 (추후 적용)**:
+브라우저 로그인 쿠키를 활용하면 실제 사용자 요청으로 인식되어 차단 우회 가능
+```bash
+# Safari 쿠키 사용 (YouTube에 로그인된 상태여야 함)
+yt-dlp --cookies-from-browser safari \
+  --write-auto-sub --sub-lang "ko,en" --skip-download \
+  -o "data/raw/youtube/%(id)s.%(ext)s" \
+  "PLAYLIST_URL"
+```
+
+**상태**: 🔲 추후 쿠키 방식으로 재수집 예정. 현재는 수집된 24개로 진행
+
+---
+
 ## Phase 1 추론 벤치마크 (베이스 모델 기준)
 
 | 항목 | 측정값 |
@@ -114,6 +137,11 @@ System Prompt에 언어 지시 추가로도 완화 가능.
 - Claude를 통해 직접 대화 데이터 생성 (API 비용 없음)
 - Character Bible 기반으로 일관된 페르소나 데이터 생성
 - 규모 확장 필요 시 OpenAI gpt-4o-mini API 활용
+
+### 스크립트 경로 설계 (`Path(__file__).parent.parent`)
+- 모든 데이터 수집 스크립트는 절대경로 하드코딩 대신 `__file__` 기준 상대경로 사용
+- 누가 어느 환경에서 실행해도 경로가 깨지지 않도록 이식성(portability) 확보
+- `data/scripts/script.py` 기준: `.parent` → `data/scripts/`, `.parent.parent` → `data/`
 
 ---
 
