@@ -63,10 +63,10 @@
 | Phase 1 | 환경 세팅 (MLX-LM, Qwen 2.5 7B 다운로드, 추론 테스트) | ✅ 완료 |
 | Phase 2 | 페르소나 설계 (Character Bible) | ✅ 완료 |
 | Phase 3 | 학습 데이터 생성 | ✅ 완료 |
-| Phase 4 | LoRA 파인튜닝 | 🔲 대기 |
-| Phase 5 | Persona Alignment 구조 | 🔲 대기 |
-| Phase 6 | FastAPI 추론 서버 | 🔲 대기 |
-| Phase 7 | Streamlit Web UI | 🔲 대기 |
+| Phase 4 | LoRA 파인튜닝 | ✅ 완료 |
+| Phase 5 | Persona Alignment 구조 | ✅ 완료 |
+| Phase 6 | FastAPI 추론 서버 | ✅ 완료 |
+| Phase 7 | Streamlit Web UI | ✅ 완료 |
 | Phase 8 | 평가 및 시각화 | 🔲 대기 |
 
 ---
@@ -88,7 +88,7 @@
 **해결 방법**: LoRA 파인튜닝 시 한국어 페르소나 데이터로 학습하면 해결됨.
 System Prompt에 언어 지시 추가로도 완화 가능.
 
-**상태**: 🔲 Phase 4 (LoRA 파인튜닝) 완료 후 해결 예정
+**상태**: ✅ Phase 4 LoRA 파인튜닝 완료 + System Prompt에 중국어 금지 지시 추가로 해결
 
 ---
 
@@ -151,8 +151,14 @@ yt-dlp --cookies-from-browser safari \
 # 의존성 설치
 uv sync
 
-# 가상환경 활성화
-source .venv/bin/activate
+# 터미널 1: FastAPI 추론 서버
+uv run uvicorn server.main:app --host 0.0.0.0 --port 8000
+
+# 터미널 2: Streamlit UI
+uv run streamlit run ui/app.py
+
+# CLI 테스트 (서버 없이 직접 실행)
+uv run python server/chat_local.py
 ```
 
 ---
