@@ -1,0 +1,39 @@
+# LoRA 파인튜닝 설정 — Bang Chan Persona
+# MLX-LM LoRA (Mac M1 16GB 기준)
+# 실행: mlx_lm.lora -c training/config.yaml
+
+# 모델 및 데이터 경로
+model: models/qwen2.5-7b-instruct-4bit
+data: data/processed
+
+# 어댑터 저장 경로
+adapter_path: training/adapters
+
+# LoRA 설정
+fine_tune_type: lora   # lora / dora / full
+num_layers: 8          # 전체 32 레이어 중 상위 8개에만 어댑터 부착
+
+# 학습 설정
+train: true
+batch_size: 1          # M1 16GB 메모리 제약
+iters: 500             # 113개 샘플 기준 약 4~5 에폭
+learning_rate: 1e-4
+optimizer: adamw
+
+# 손실 계산
+mask_prompt: true      # system + user 구간은 loss 제외, assistant만 학습
+
+# 시퀀스 길이
+max_seq_length: 1024
+
+# 로그 및 체크포인트
+steps_per_report: 10   # 10 스텝마다 loss 출력
+steps_per_eval: 100    # 100 스텝마다 validation loss 측정
+save_every: 100        # 100 스텝마다 체크포인트 저장
+val_batches: -1        # validation 전체 사용
+
+# 메모리 최적화
+grad_checkpoint: true  # gradient checkpointing으로 메모리 절약
+
+# 재현성
+seed: 42

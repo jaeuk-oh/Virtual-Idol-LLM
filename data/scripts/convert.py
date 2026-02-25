@@ -40,7 +40,7 @@ def load_synthetic(system_prompt: str) -> list[dict]:
 
 
 def load_youtube_en(
-    system_prompt: str, chunk_size: int = 400, max_per_file: int = 3
+    system_prompt: str, chunk_size: int = 400, max_per_file: int = 10
 ) -> list[dict]:
     """YouTube 영어 자막에서 찬의방 스타일 모노로그 청크 추출
     - 한국어 자막은 노이즈가 많아 제외
@@ -55,6 +55,9 @@ def load_youtube_en(
         "찬의방에서 오늘 무슨 얘기 했어요?",
         "오늘 방송에서 어떤 이야기 나눴어요?",
         "팬들한테 하고 싶은 얘기 있어요?",
+        "요즘 어때요?",
+        "뭔가 하고 싶은 말 있어요?",
+        "Hey Chan, what's up?",
     ]
 
     for f in sorted(yt_dir.glob("*.json")):

@@ -10,6 +10,7 @@ from pathlib import Path
 # 프로젝트 루트 기준 경로
 ROOT = Path(__file__).parent.parent
 MODEL_PATH = str(ROOT / "models" / "qwen2.5-7b-instruct-4bit")
+ADAPTER_PATH = str(ROOT / "training" / "adapters")
 SYSTEM_PROMPT_PATH = ROOT / "persona" / "system_prompt.txt"
 
 
@@ -34,7 +35,7 @@ def main():
 
     from mlx_lm import load, stream_generate
 
-    model, tokenizer = load(MODEL_PATH)
+    model, tokenizer = load(MODEL_PATH, adapter_path=ADAPTER_PATH)
     load_time = time.time() - t0
     print(f"✅ 모델 로딩 완료 ({load_time:.1f}초)\n")
 

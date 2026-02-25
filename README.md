@@ -61,8 +61,8 @@
 | Phase | 내용 | 상태 |
 |-------|------|------|
 | Phase 1 | 환경 세팅 (MLX-LM, Qwen 2.5 7B 다운로드, 추론 테스트) | ✅ 완료 |
-| Phase 2 | 페르소나 설계 (Character Bible) | 🔲 대기 |
-| Phase 3 | 학습 데이터 생성 | 🔲 대기 |
+| Phase 2 | 페르소나 설계 (Character Bible) | ✅ 완료 |
+| Phase 3 | 학습 데이터 생성 | ✅ 완료 |
 | Phase 4 | LoRA 파인튜닝 | 🔲 대기 |
 | Phase 5 | Persona Alignment 구조 | 🔲 대기 |
 | Phase 6 | FastAPI 추론 서버 | 🔲 대기 |
