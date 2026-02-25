@@ -5,18 +5,9 @@ Bang Chan 페르소나로 MLX 모델과 대화하는 CLI 인터페이스
 
 import sys
 import time
-from pathlib import Path
 
-# 프로젝트 루트 기준 경로
-ROOT = Path(__file__).parent.parent
-MODEL_PATH = str(ROOT / "models" / "qwen2.5-7b-instruct-4bit")
-ADAPTER_PATH = str(ROOT / "training" / "adapters")
-SYSTEM_PROMPT_PATH = ROOT / "persona" / "system_prompt.txt"
-
-
-def load_system_prompt() -> str:
-    with open(SYSTEM_PROMPT_PATH, "r", encoding="utf-8") as f:
-        return f.read().strip()
+from server import inference, persona
+from server.memory import MemoryManager
 
 
 def print_separator():
@@ -29,26 +20,18 @@ def main():
     print("  종료: 'q' 또는 'quit' 입력")
     print("=" * 50)
 
-    # 모델 로딩
-    print("\n모델 로딩 중... (최초 1회, 약 10~20초 소요)")
+    print()
     t0 = time.time()
-
-    from mlx_lm import load, stream_generate
-
-    model, tokenizer = load(MODEL_PATH, adapter_path=ADAPTER_PATH)
+    inference.get_engine()
     load_time = time.time() - t0
-    print(f"✅ 모델 로딩 완료 ({load_time:.1f}초)\n")
+    print(f"  로딩 시간: {load_time:.1f}초\n")
 
-    # 시스템 프롬프트 로딩
-    system_prompt = load_system_prompt()
-    print("✅ 페르소나 로딩 완료 (Bang Chan)\n")
+    print(f"✅ 페르소나 로딩 완료 (Bang Chan)\n")
     print_separator()
 
-    # 대화 기록 (멀티턴 유지)
-    messages = [{"role": "system", "content": system_prompt}]
+    memory = MemoryManager()
 
     while True:
-        # 사용자 입력
         try:
             user_input = input("나: ").strip()
         except (EOFError, KeyboardInterrupt):
@@ -61,41 +44,27 @@ def main():
             print("\n채팅을 종료합니다.")
             break
 
-        # 대화 기록에 추가
-        messages.append({"role": "user", "content": user_input})
+        memory.add_user(user_input)
+        messages = memory.get_messages()
 
-        # 프롬프트 생성
-        prompt = tokenizer.apply_chat_template(
-            messages,
-            tokenize=False,
-            add_generation_prompt=True,
-        )
-
-        # 스트리밍 응답 출력
         print("\n방찬: ", end="", flush=True)
         t_start = time.time()
         response_tokens = []
 
-        for response in stream_generate(
-            model,
-            tokenizer,
-            prompt=prompt,
-            max_tokens=512,
-        ):
-            print(response.text, end="", flush=True)
-            response_tokens.append(response.text)
+        for token in inference.stream(messages):
+            print(token, end="", flush=True)
+            response_tokens.append(token)
 
         elapsed = time.time() - t_start
         full_response = "".join(response_tokens)
+        memory.add_assistant(full_response)
 
-        # 속도 정보 출력
+        _, tokenizer = inference.get_engine()
         token_count = len(tokenizer.encode(full_response))
         print(f"\n\n  [{token_count}토큰 / {elapsed:.1f}초 / {token_count/elapsed:.1f} tok/s]")
         print_separator()
 
-        # 대화 기록에 응답 추가
-        messages.append({"role": "assistant", "content": full_response})
-
 
 if __name__ == "__main__":
+    # 프로젝트 루트에서 실행: uv run python server/chat_local.py
     main()
