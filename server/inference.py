@@ -3,6 +3,7 @@ MLX 모델 로딩 및 추론 모듈
 모듈 레벨 싱글톤으로 관리 — 최초 호출 시 1회만 로딩
 """
 
+import threading
 from pathlib import Path
 from typing import Generator
 
@@ -11,6 +12,7 @@ MODEL_PATH = str(ROOT / "models" / "qwen2.5-7b-instruct-4bit")
 ADAPTER_PATH = str(ROOT / "training" / "adapters")
 
 _engine: tuple | None = None  # (model, tokenizer)
+_lock = threading.Lock()       # MLX 단일 GPU — 추론 직렬화
 
 
 def get_engine() -> tuple:
@@ -25,7 +27,7 @@ def get_engine() -> tuple:
 
 
 def stream(messages: list[dict], max_tokens: int = 512) -> Generator[str, None, None]:
-    """스트리밍 추론 — 토큰 단위로 yield."""
+    """스트리밍 추론 — 토큰 단위로 yield. Lock으로 동시 호출 직렬화."""
     from mlx_lm import stream_generate
     model, tokenizer = get_engine()
     prompt = tokenizer.apply_chat_template(
@@ -33,8 +35,9 @@ def stream(messages: list[dict], max_tokens: int = 512) -> Generator[str, None, 
         tokenize=False,
         add_generation_prompt=True,
     )
-    for response in stream_generate(model, tokenizer, prompt=prompt, max_tokens=max_tokens):
-        yield response.text
+    with _lock:
+        for response in stream_generate(model, tokenizer, prompt=prompt, max_tokens=max_tokens):
+            yield response.text
 
 
 def generate(messages: list[dict], max_tokens: int = 200) -> str:
